@@ -1,0 +1,15 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Dependencies and runtime output
+node_modules/
+npm-debug.log*
+.DS_Store
+
+# User data and backups (keep the directory in Git)
+data/*.json
+data/*.tmp
+data/backups/
+!data/.gitkeep
