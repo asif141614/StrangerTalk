@@ -125,8 +125,16 @@ function tryMatch(socket) {
   stats();
 }
 
-const ANIMS = require('./public/anims');
-const moderationReason = require('./public/moderation');
+// Load optional UI animation names safely. The server can still start if this
+// static asset is accidentally omitted during a hosting upload.
+const ANIMS = (() => {
+  try { return require(path.join(__dirname, 'public', 'anims.js')); }
+  catch (err) {
+    console.warn('Animation list unavailable; continuing without message animations:', err.message);
+    return [];
+  }
+})();
+const moderationReason = require(path.join(__dirname, 'public', 'moderation.js'));
 function blockedText(socket, text) {
   const hit = moderationReason.detail(text) || (admin.isSpam(socket.userId, text) && { category: 'spam', rule: 'spam.repeat', message: 'একই message বারবার পাঠানো যাবে না।' });
   if (!hit) return false;

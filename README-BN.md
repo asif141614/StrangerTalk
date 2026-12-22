@@ -1,37 +1,26 @@
-# StrangerTalk — GitHub থেকে Render-এ লাইভ করার নিয়ম
+# StrangerTalk — GitHub থেকে Render Free-তে Deploy
 
-এটি Node.js + Express + Socket.IO অ্যাপ। শুধু GitHub Pages-এ দিলে chat server বা Admin API চলবে না। GitHub-এ source code রাখবে, আর Render-এ server চালাবে।
+## GitHub upload
+1. এই ZIP Extract করো।
+2. এই ফোল্ডারের ভেতরের সব ফাইল ও ফোল্ডার GitHub repository-র root-এ upload করো। `server.js`, `package.json`, `render.yaml`, `public/` যেন repository-র root level-এ থাকে; অতিরিক্ত parent folder-এর ভিতরে নয়।
+3. `.env` বা password/secret কখনো GitHub-এ upload করবে না। `.env.example` রাখা যাবে।
 
-## GitHub-এ আপলোড
+## Render Free Web Service
+1. Render Dashboard → New → Web Service → GitHub repository নির্বাচন করো।
+2. Runtime: Node; Branch: main (তোমার default branch ভিন্ন হলে সেটি); Build Command: `npm ci`; Start Command: `npm start`.
+3. Instance Type: Free নির্বাচন করো। এই ZIP-এর `render.yaml`-এও `plan: free` সেট করা আছে, এবং কোনো Persistent Disk নেই।
+4. Environment Variables: `TRUST_PROXY=1`; `NODE_VERSION=22.9.0` (render.yaml-এ আছে)। `PORT` নিজে সেট করবে না।
+5. Deploy হলে `/api/health` খুলে `ok: true` দেখো। Admin: `/admin`। প্রথম Admin setup code Render Logs-এ দেখাবে।
 
-1. ZIP extract করো।
-2. `StrangerTalk-Private-Roboto-Plus` ফোল্ডারের **ভেতরের সব ফাইল** GitHub repository-র root-এ upload করো। অর্থাৎ `package.json`, `server.js`, `render.yaml` সরাসরি repository-র প্রথম স্তরে থাকতে হবে।
-3. `.env` বা password/secret কখনো GitHub-এ upload করবে না। `.gitignore` ইতিমধ্যে এগুলো ignore করার জন্য আছে।
+## গুরুত্বপূর্ণ Free Hosting সীমাবদ্ধতা
+- Free Web Service inactivity-তে sleep করে; প্রথম request ধীর হতে পারে।
+- Free Web Service-এ Persistent Disk নেই। `data/`-এর user, report, request, block এবং admin-related data restart/redeploy/instance replacement-এ হারাতে পারে। বাস্তব ব্যবহারকারীর ডেটা রাখার আগে persistent database/external storage যুক্ত করো।
+- GitHub Pages Node.js/Socket.IO server চালাতে পারে না; Render Web Service দরকার।
 
-## Render-এ Deploy
-
-1. Render.com-এ account খুলে **New → Blueprint** নির্বাচন করো।
-2. GitHub repository connect করে `render.yaml` apply করো।
-3. Blueprint Node web service এবং `data/`-এর জন্য persistent disk তৈরি করবে। এই disk-টি রেখো; না হলে redeploy/restart-এর পর user ও admin data হারাতে পারে। এই disk-সহ Starter service paid।
-4. Render Environment-এ `TRUST_PROXY=1` আছে নিশ্চিত করো। Production-এ `DEV_COUNTRY` set কোরো না।
-5. Deploy শেষ হলে `https://তোমার-service.onrender.com/admin` খোলো। Render-এর service logs-এ `ADMIN SETUP CODE` খুঁজে বের করো।
-6. Setup code দিয়ে প্রথম Super Admin তৈরি করো। শক্তিশালী, আলাদা password ব্যবহার করবে এবং কাউকে দেবে না।
-7. `https://তোমার-service.onrender.com/api/health` খুলে `"ok":true` দেখো। তারপর মূল website ও Admin Panel পরীক্ষা করো।
-
-## লোকাল কম্পিউটারে চালানো
-
-```powershell
-Copy-Item .env.example .env
-npm.cmd ci
-npm.cmd start
+## Local run
+```bash
+npm ci
+npm start
 ```
-
 Website: `http://localhost:3000`  
 Admin: `http://localhost:3000/admin`
-
-## গুরুত্বপূর্ণ
-
-- GitHub Pages এই Node.js server চালাতে পারে না। Render/Railway/VPS-এর মতো Node.js hosting লাগবে।
-- `data/` persistent disk-এ mount থাকতে হবে।
-- Admin setup code ও password গোপন রাখবে।
-- Deploy করার পর chat, matching, friend request, report এবং Admin login আলাদাভাবে পরীক্ষা করবে।

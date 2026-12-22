@@ -1,15 +1,13 @@
-# Secrets and local environment
+# Secrets
 .env
 .env.*
 !.env.example
 
-# Dependencies and runtime output
+# Dependencies and logs
 node_modules/
 npm-debug.log*
 .DS_Store
 
-# User data and backups (keep the directory in Git)
-data/*.json
+# Runtime data (free Render instances do not persist local disk data)
 data/*.tmp
 data/backups/
-!data/.gitkeep
